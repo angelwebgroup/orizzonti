@@ -1,0 +1,44 @@
+# ==============================================================================
+# Orizzonti Design — Apache Performance & Security Configuration
+# ==============================================================================
+
+Options -Indexes
+
+# Block direct HTTP access to internal PHP configuration, data, and template directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^(config|data|includes)/ - [F,L]
+
+    # Redirect legacy removed bag-collection page to Waxed Canvas Bags
+    RewriteRule ^bag-collection\.php$ canvas-bag.php [R=301,L]
+</IfModule>
+
+# Deny access to hidden files (except .well-known)
+<FilesMatch "^\.(?!well-known)">
+    Require all denied
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# GZIP Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser Caching for Static Assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
