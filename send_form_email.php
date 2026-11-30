@@ -129,11 +129,41 @@ $headers = [
     'Content-Type: text/plain; charset=UTF-8',
     'From: ' . $site['brand']['name'] . ' <no-reply@' . $site['brand']['domain'] . '>',
     'Reply-To: ' . $emailFrom,
-    'Cc: ' . $emailCc,
     'X-Mailer: PHP/' . PHP_VERSION,
 ];
+if ($emailCc !== '') {
+    $headers[] = 'Cc: ' . $emailCc;
+}
 
-@mail($emailTo, $subject, $body, implode("\r\n", $headers));
+$mailSent = @mail($emailTo, $subject, $body, implode("\r\n", $headers));
+
+// Persist a local backup log in protected storage/ so enquiries are never silently lost
+$storageDir = __DIR__ . '/storage';
+if (!is_dir($storageDir)) {
+    @mkdir($storageDir, 0750, true);
+}
+$logEntry = json_encode([
+    'timestamp_utc'   => gmdate('c'),
+    'first_name'      => $firstName,
+    'company_name'    => $companyName,
+    'company_add'     => $companyAdd,
+    'telephone'       => $telephone,
+    'email'           => $emailFrom,
+    'comments'        => $comments,
+    'mail_sent'       => $mailSent,
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+
+$logged = @file_put_contents($storageDir . '/enquiries.log', $logEntry, FILE_APPEND | LOCK_EX) !== false;
+
+if (!$mailSent && !$logged) {
+    respond(
+        false,
+        'We could not deliver your enquiry right now. Please email ' . $site['contact']['emails'][0] . ' directly.',
+        $isAjax,
+        $returnTo,
+        $old
+    );
+}
 
 $_SESSION['last_enquiry_ts'] = $now;
 // Rotate CSRF token on successful submit

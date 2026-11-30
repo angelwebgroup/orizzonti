@@ -3,3 +3,4 @@ Allow: /
 Disallow: /config/
 Disallow: /data/
 Disallow: /includes/
+Disallow: /storage/

@@ -8,7 +8,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^(config|data|includes)/ - [F,L]
+    RewriteRule ^(config|data|includes|storage)/ - [F,L]
 
     # Redirect legacy removed bag-collection page to Waxed Canvas Bags
     RewriteRule ^bag-collection\.php$ canvas-bag.php [R=301,L]
