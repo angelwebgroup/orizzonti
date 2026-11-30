@@ -25,7 +25,7 @@ return [
             'as.orizzontiitalia@hotmail.com',
         ],
         'enquiry_recipient' => 'as.orizzontiitalia@hotmail.com',
-        'enquiry_cc'        => 'angelwebgroup@gmail.com',
+        'enquiry_cc'        => 'info@orizzonti.co.in',
         'offices' => [
             'india' => [
                 'title'   => 'India Office',
